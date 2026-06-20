@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acceso</title>
+    <style>
+        body {
+            font-family: monospace;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #ffffff;
+            color: #000000;
+        }
+        .contenedor {
+            text-align: center;
+            width: 100%;
+            max-width: 300px;
+        }
+        p {
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+        input {
+            width: 90%;
+            padding: 8px;
+            margin-bottom: 15px;
+            border: 1px solid #000000;
+            background-color: #ffffff;
+            color: #000000;
+            font-family: monospace;
+            font-size: 14px;
+            outline: none;
+        }
+        button {
+            padding: 8px 16px;
+            background-color: #000000;
+            color: #ffffff;
+            border: 1px solid #000000;
+            cursor: pointer;
+            font-family: monospace;
+            font-size: 14px;
+        }
+        button:hover {
+            background-color: #ffffff;
+            color: #000000;
+        }
+        #mensaje {
+            margin-top: 15px;
+        }
+        #enlace-secreto {
+            display: none;
+        }
+        #enlace-secreto a {
+            color: #000000;
+            text-decoration: underline;
+            font-size: 14px;
+            word-wrap: break-word;
+        }
+        #enlace-secreto a:hover {
+            background-color: #000000;
+            color: #ffffff;
+            text-decoration: none;
+        }
+        #bloqueado {
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="contenedor" id="interfaz">
+        </div>
+
+    <script>
+        const contrasenaCorrecta = "opendadoor";
+        const maxIntentos = 3;
+        
+        let intentosRestantes = localStorage.getItem('intentos_bloc_minimalista');
+
+        if (intentosRestantes === null) {
+            intentosRestantes = maxIntentos;
+            localStorage.setItem('intentos_bloc_minimalista', intentosRestantes);
+        } else {
+            intentosRestantes = parseInt(intentosRestantes);
+        }
+
+        const interfaz = document.getElementById('interfaz');
+
+        function cargarPantalla() {
+            if (intentosRestantes <= 0) {
+                interfaz.innerHTML = '<div id="bloqueado">Sin intentos</div>';
+            } else {
+                interfaz.innerHTML = `
+                    <p>contraseña</p>
+                    <input type="password" id="inputPass" autocomplete="off">
+                    <br>
+                    <button onclick="verificarContrasena()">entrar</button>
+                    <div id="mensaje"></div>
+                    <div id="enlace-secreto">
+                        <a href="https://sites.google.com/view/folkytyfolkityfolk/inicio" target="_blank">https://sites.google.com/view/folkytyfolkityfolk/inicio</a>
+                    </div>
+                `;
+                
+                document.getElementById('inputPass').addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') verificarContrasena();
+                });
+            }
+        }
+
+        function verificarContrasena() {
+            const intento = document.getElementById('inputPass').value;
+            const divMensaje = document.getElementById('mensaje');
+            const divEnlace = document.getElementById('enlace-secreto');
+
+            if (intento === contrasenaCorrecta) {
+                interfaz.querySelector('p').style.display = 'none';
+                document.getElementById('inputPass').style.display = 'none';
+                interfaz.querySelector('button').style.display = 'none';
+                divMensaje.style.display = 'none';
+                divEnlace.style.display = 'block';
+            } else {
+                intentosRestantes--;
+                localStorage.setItem('intentos_bloc_minimalista', intentosRestantes);
+
+                if (intentosRestantes === 2) {
+                    divMensaje.innerHTML = "2 intentos restantes";
+                } else if (intentosRestantes === 1) {
+                    divMensaje.innerHTML = "1 intento restante";
+                } else if (intentosRestantes <= 0) {
+                    window.close();
+                    cargarPantalla();
+                }
+                document.getElementById('inputPass').value = '';
+            }
+        }
+
+        let teclasPresionadas = "";
+        document.addEventListener('keydown', function(evento) {
+            teclasPresionadas += evento.key;
+            if (teclasPresionadas.length > 8) {
+                teclasPresionadas = teclasPresionadas.slice(-8);
+            }
+            if (teclasPresionadas.toLowerCase() === "tryagain") {
+                intentosRestantes = maxIntentos;
+                localStorage.setItem('intentos_bloc_minimalista', intentosRestantes);
+                cargarPantalla();
+                teclasPresionadas = "";
+            }
+        });
+
+        cargarPantalla();
+
+        /* --- SINTETIZADOR 80s DISONANTE (MALA VIBRA) --- */
+        let audioIniciado = false;
+        
+        function iniciarAudio() {
+            if (audioIniciado) return;
+            audioIniciado = true;
+
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            const ctx = new AudioContext();
+
+            // Notas disonantes (Tritonos y segundas menores)
+            // C4, F#4, C#4, G4, F4, B3
+            const notas = [261.63, 369.99, 277.18, 392.00, 349.23, 246.94];
+            let indiceNota = 0;
+
+            // Zumbido de fondo grave y constante (mala vibra)
+            const drone = ctx.createOscillator();
+            const droneGain = ctx.createGain();
+            drone.type = 'sawtooth';
+            drone.frequency.value = 65.41; // C2
+            droneGain.gain.value = 0.05;
+            drone.connect(droneGain);
+            droneGain.connect(ctx.destination);
+            drone.start();
+
+            // Secuencia principal
+            function tocarNota() {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+
+                osc.type = 'square'; // Estilo videojuego retro
+                osc.frequency.value = notas[indiceNota];
+
+                // Envolvente de sonido seca pero inquietante
+                gain.gain.setValueAtTime(0.08, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.3);
+
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+
+                osc.start();
+                osc.stop(ctx.currentTime + 0.3);
+
+                indiceNota = (indiceNota + 1) % notas.length;
+
+                // Ritmo ligeramente irregular para más incomodidad
+                const tiempoSiguiente = (indiceNota % 2 === 0) ? 400 : 550;
+                setTimeout(tocarNota, tiempoSiguiente);
+            }
+
+            tocarNota();
+        }
+
+        // El audio inicia en cuanto el usuario toca una tecla o hace clic
+        document.addEventListener('keydown', iniciarAudio, { once: true });
+        document.addEventListener('click', iniciarAudio, { once: true });
+    </script>
+</body>
+</html>
